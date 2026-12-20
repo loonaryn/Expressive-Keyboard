@@ -50,8 +50,8 @@ internal object NstSwipeEngine {
     private const val KB_TOK_ASSET = "$DIR/keyboard_ru.json"
     private const val TRIE_ASSET = "$DIR/trie_ru.bin"
     internal const val MAX_POINTS = 280
-    private const val MAX_STEPS = 35
-    private const val BEAM_WIDTH = 6
+    internal const val MAX_STEPS = 35
+    internal const val BEAM_WIDTH = 6
     private const val CONTEXT_WEIGHT = 0.15f
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -186,7 +186,7 @@ private class GeometryMapper(
             for (mi in modelRows.indices) {
                 if (usedModel[mi]) continue
                 val overlap = modelRows[mi].count { it.first in actualLabels }
-                val dist = kotlin.math.abs(modelRows[mi].first().second - meanY)
+                val dist = kotlin.math.abs(modelRows[mi].first().second.y - meanY)
                 if (overlap > bestOverlap || (overlap == bestOverlap && overlap > 0 && dist < bestDist)) {
                     bestIdx = mi; bestOverlap = overlap; bestDist = dist
                 }
