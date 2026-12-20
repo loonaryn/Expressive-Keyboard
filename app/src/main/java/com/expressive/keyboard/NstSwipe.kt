@@ -630,7 +630,7 @@ private class Engine(
             val top = logProbs.withIndex()
                 .filter { it.value != Float.NEGATIVE_INFINITY }
                 .sortedByDescending { it.value }
-                .take(BEAM_WIDTH)
+                .take(NstSwipeEngine.BEAM_WIDTH)
             for ((tokenId, tokenLogProb) in top) {
                 val curLen = curTokens.size.toFloat()
                 val denorm = cur.score * curLen.pow(normFactor)
@@ -639,15 +639,15 @@ private class Engine(
                 val newScore = newDenorm / newLen.pow(normFactor)
                 val newTokens = curTokens + tokenId
                 val hyp = Hypothesis(newScore, newTokens)
-                if (tokenId == eosToken || newTokens.size - 1 >= MAX_STEPS) {
+                if (tokenId == eosToken || newTokens.size - 1 >= NstSwipeEngine.MAX_STEPS) {
                     finals.add(hyp)
                 } else {
                     queue.add(hyp)
                 }
             }
-            if (queue.size > BEAM_WIDTH) {
-                val best = ArrayList<Hypothesis>(BEAM_WIDTH)
-                repeat(BEAM_WIDTH) { if (queue.isNotEmpty()) best.add(queue.poll()!!) }
+            if (queue.size > NstSwipeEngine.BEAM_WIDTH) {
+                val best = ArrayList<Hypothesis>(NstSwipeEngine.BEAM_WIDTH)
+                repeat(NstSwipeEngine.BEAM_WIDTH) { if (queue.isNotEmpty()) best.add(queue.poll()!!) }
                 queue.clear()
                 queue.addAll(best)
             }
