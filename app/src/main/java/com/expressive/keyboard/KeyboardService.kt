@@ -436,6 +436,7 @@ class ComposeKeyboardService : InputMethodService(),
         KeyboardPrefs.ensureInit(this)
         WordPredictorEngine.ensureInitialized(this)
         NeuralSwipeDecoder.ensureLoaded(this)
+        NstSwipeEngine.ensureLoaded(this)
         NeuralLM.ensureLoaded(this)
         EmojiCatalog.warmUp(this)
         EmojiRecents.load(this)
@@ -3689,13 +3690,23 @@ class ComposeKeyboardService : InputMethodService(),
                 val combinedCtx: (String) -> Float = if (neuralCtx != null) {
                     { w -> baseCtx(w) + neuralCtx(w) * 0.85f }
                 } else baseCtx
-                // Сначала нативная нейросеть (Conv1D + BiGRU + Pointer Attention + CTC Beam Search),
-                // при отсутствии модели — плавный фолбэк на геометрический декодер.
-                val neural = if (NeuralSwipeDecoder.isReady()) {
-                    NeuralSwipeDecoder.decode(path, timesMs, keys, keyWidth, lexicon, lang.id, 3, combinedCtx)
-                } else emptyList()
-                neural.ifEmpty {
-                    GlideDecoder.decode(path, keys, keyWidth, lexicon, 3, combinedCtx)
+                // Русский свайп: отдельная нейросеть, обученная на русских росчерках
+                // (neural-swipe-keyboard-android, MIT). Если она ещё грузится или не
+                // распознала — работает прежний декодер.
+                val ruNeural = if (lang.id == "ru" && NstSwipeEngine.isReady()) {
+                    NstSwipeEngine.decode(path, timesMs, keys, keyWidth, 3, combinedCtx)
+                } else null
+                if (!ruNeural.isNullOrEmpty()) {
+                    ruNeural
+                } else {
+                    // Сначала нативная нейросеть (Conv1D + BiGRU + Pointer Attention + CTC Beam Search),
+                    // при отсутствии модели — плавный фолбэк на геометрический декодер.
+                    val neural = if (NeuralSwipeDecoder.isReady()) {
+                        NeuralSwipeDecoder.decode(path, timesMs, keys, keyWidth, lexicon, lang.id, 3, combinedCtx)
+                    } else emptyList()
+                    neural.ifEmpty {
+                        GlideDecoder.decode(path, keys, keyWidth, lexicon, 3, combinedCtx)
+                    }
                 }
             }
             if (words.isEmpty()) {

@@ -18,6 +18,8 @@
 -keep class com.expressive.keyboard.NeuralSwipeNative {
     native <methods>;
 }
+-keep class org.pytorch.executorch.** { *; }
+-dontwarn org.pytorch.executorch.**
 -keep class ai.onnxruntime.** { *; }
 -dontwarn ai.onnxruntime.**
 -dontwarn java.beans.**

@@ -25,6 +25,10 @@ android {
         targetSdk = 35
         versionCode = 44
         versionName = "11.3.2"
+        // Модель в APK только под нужную архитектуру (телефон arm64).
+        ndk {
+            abiFilters += listOf("arm64-v8a")
+        }
         vectorDrawables {
             useSupportLibrary = true
         }
@@ -99,7 +103,7 @@ android {
     }
 
     androidResources {
-        noCompress += listOf("onnx", "bin")
+        noCompress += listOf("onnx", "bin", "pte")
     }
 
     testOptions {
@@ -279,6 +283,9 @@ dependencies {
 
     // Локальный нейросетевой движок ONNX Runtime для T9 (ruBERT-tiny2 INT8: русский + английский)
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
+
+    // Русский нейросетевой свайп-декодер (proshian/neural-swipe-keyboard-android, MIT)
+    implementation("org.pytorch:executorch-android:0.5.1")
 
     testImplementation("junit:junit:4.13.2")
 }
